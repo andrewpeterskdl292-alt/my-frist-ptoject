@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'ThunderSubtitleAssistant-0.2.0-free-source.zip'
+      - 'ThunderSubtitleAssistant-0.2.0-free-source-1.zip'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
 
       - name: Build APK
         run: |
-          unzip -q ThunderSubtitleAssistant-0.2.0-free-source.zip -d .
+          unzip -q ThunderSubtitleAssistant-0.2.0-free-source-1.zip -d .
           gradle --no-daemon -p ThunderSubtitleAssistant :app:assembleDebug
 
       - name: Upload APK
