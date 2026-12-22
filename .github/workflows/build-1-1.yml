@@ -1,0 +1,55 @@
+name: Build Android APK 1.1.0
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'overrides/**'
+      - '.github/workflows/build-1-1.yml'
+      - 'ThunderSubtitleAssistant-0.2.0-free-source-1.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract original project
+        run: unzip -q ThunderSubtitleAssistant-0.2.0-free-source-1.zip -d .
+
+      - name: Apply 1.1.0 source improvements
+        run: |
+          python3 overrides/apply_1_1_patch.py ThunderSubtitleAssistant
+          cp overrides/SubtitleOverlay.kt ThunderSubtitleAssistant/app/src/main/java/com/example/thundersubtitles/SubtitleOverlay.kt
+
+      - name: Build APK
+        run: gradle --no-daemon -p ThunderSubtitleAssistant :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThunderSubtitleAssistant-1.1.0-debug-apk
+          path: ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
