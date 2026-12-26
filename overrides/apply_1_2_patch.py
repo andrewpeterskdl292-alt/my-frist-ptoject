@@ -94,5 +94,5 @@ copy2(Path(__file__).with_name("JaTranslationQueue.java"),service.with_name("JaT
 gradle=p/"app/build.gradle.kts"
 g=gradle.read_text()
 assert g.count("versionCode = 3") == 1 and g.count('versionName = "1.1.0-lightweight-free"')==1
-gradle.write_text(g.replace("versionCode = 3","versionCode = 4").replace('versionName = "1.1.0-lightweight-free"','versionName = "1.2.0-ja-candidate"'))
+gradle.write_text(g.replace("versionCode = 3","versionCode = 5").replace('versionName = "1.1.0-lightweight-free"','versionName = "1.2.1-ja-arm-candidate"\n        ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }'))
 print("Applied Japanese 1.2 candidate; overlay unchanged")
