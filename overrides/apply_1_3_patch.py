@@ -179,7 +179,7 @@ import android.view.WindowManager
 import android.widget.TextView
 
 /** Separate touchable stop button; the existing subtitle overlay is unchanged. */
-class FloatingStopControl(context: Context, onStop: () -> Unit) {
+class FloatingStopControl(private val context: Context, onStop: () -> Unit) {
     private val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private fun dp(n: Int) = (n * context.resources.displayMetrics.density + .5f).toInt()
     private var attached = false
