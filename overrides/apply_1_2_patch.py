@@ -94,5 +94,14 @@ copy2(Path(__file__).with_name("JaTranslationQueue.java"),service.with_name("JaT
 gradle=p/"app/build.gradle.kts"
 g=gradle.read_text()
 assert g.count("versionCode = 3") == 1 and g.count('versionName = "1.1.0-lightweight-free"')==1
-gradle.write_text(g.replace("versionCode = 3","versionCode = 5").replace('versionName = "1.1.0-lightweight-free"','versionName = "1.2.1-ja-arm-candidate"\n        ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }'))
+gradle.write_text(g.replace("versionCode = 3","versionCode = 6").replace('versionName = "1.1.0-lightweight-free"','versionName = "1.2.2-ja-arm-test"\n        ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }'))
 print("Applied Japanese 1.2 candidate; overlay unchanged")
+
+# A separate test app avoids overwriting or uninstalling the user's prior debug APK.
+g=gradle.read_text()
+assert g.count('applicationId = "com.example.thundersubtitles"') == 1
+gradle.write_text(g.replace('applicationId = "com.example.thundersubtitles"', 'applicationId = "com.example.thundersubtitles.jatest"'))
+manifest=p/"app/src/main/AndroidManifest.xml"
+m=manifest.read_text()
+assert m.count('android:label="迅雷实时中文字幕助手（免费版）"')==1
+manifest.write_text(m.replace('android:label="迅雷实时中文字幕助手（免费版）"','android:label="迅雷字幕助手（日语测试版）"'))
