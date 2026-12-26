@@ -1,0 +1,40 @@
+{
+  "files": [
+    {
+      "name": "nano/encoder.onnx",
+      "url": "https://huggingface.co/telecomadm1145/NanoSakura-0.3B-Onnx/resolve/a46f2ed2dd1b8a601f0d8f5cb381804e745fae72/i8/encoder.onnx",
+      "size": 165539887,
+      "sha256": "985b9765ae200b3bf012074904e6317a06965e9d593d5394530a331c3c05aac4"
+    },
+    {
+      "name": "nano/cross_kv.onnx",
+      "url": "https://huggingface.co/telecomadm1145/NanoSakura-0.3B-Onnx/resolve/a46f2ed2dd1b8a601f0d8f5cb381804e745fae72/i8/cross_kv.onnx",
+      "size": 14243628,
+      "sha256": "1dac4a88a9b43c346a07810fa60f5cd8d8f9ab1c81cee55d8d96bf7415b3b7b7"
+    },
+    {
+      "name": "nano/decoder_step.onnx",
+      "url": "https://huggingface.co/telecomadm1145/NanoSakura-0.3B-Onnx/resolve/a46f2ed2dd1b8a601f0d8f5cb381804e745fae72/i8/decoder_step.onnx",
+      "size": 110929406,
+      "sha256": "802ce8c28dc01cbfd5ad72f628b46cc83208f4bab02f34586c449e93403b092e"
+    },
+    {
+      "name": "nano/config.json",
+      "url": "https://huggingface.co/telecomadm1145/NanoSakura-0.3B-Onnx/resolve/a46f2ed2dd1b8a601f0d8f5cb381804e745fae72/i8/config.json",
+      "size": 285,
+      "sha256": "563fdf20fa548271815f37d5cd9a335e26cb3e49a7aa00d976b582a230ef828b"
+    },
+    {
+      "name": "nano/tokenizer.json",
+      "url": "https://huggingface.co/telecomadm1145/NanoSakura-0.3B-Onnx/resolve/a46f2ed2dd1b8a601f0d8f5cb381804e745fae72/tokenizer.json",
+      "size": 5501007,
+      "sha256": "8cb01fbff721c47daa66f433080b18b3ec7c866630da7dcc72ef3f4d14d25c3c"
+    },
+    {
+      "name": "vosk-ja.zip",
+      "url": "https://alphacephei.com/vosk/models/vosk-model-small-ja-0.22.zip",
+      "size": 49704573,
+      "sha256": "efa092d280153a77615e9e0c7d7283e93e600de3d19d3bec686c57ef19d52eac"
+    }
+  ]
+}

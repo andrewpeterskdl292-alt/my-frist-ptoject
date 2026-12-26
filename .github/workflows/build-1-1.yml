@@ -1,9 +1,9 @@
-name: Build Android APK 1.3.0 迅雷 direct audio test
+name: Build Android APK 1.4.0 complete offline test
 on:
   workflow_dispatch:
   push:
     branches:
-      - feature/4-ja-latency-v1.2
+      - feature/4-ja-offline-v1.4
     paths:
       - 'overrides/**'
       - '.github/workflows/build-1-1.yml'
@@ -42,13 +42,40 @@ jobs:
           python3 overrides/apply_1_2_patch.py ThunderSubtitleAssistant
           python3 overrides/apply_1_3_patch.py ThunderSubtitleAssistant
           python3 overrides/check_1_3_source.py ThunderSubtitleAssistant
+          python3 overrides/apply_1_4_patch.py ThunderSubtitleAssistant
+          python3 overrides/fetch_offline_assets.py ThunderSubtitleAssistant
+          python3 overrides/check_1_4_source.py ThunderSubtitleAssistant
           cmp overrides/SubtitleOverlay.kt ThunderSubtitleAssistant/app/src/main/java/com/example/thundersubtitles/SubtitleOverlay.kt
+      - name: Test real local Java translation engine on 28 fixed inputs
+        run: |
+          mkdir -p /tmp/nano-java
+          curl -fsSL --max-time 120 https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.32.0/onnxruntime-1.32.0.jar -o /tmp/nano-java/ort.jar
+          curl -fsSL --max-time 30 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o /tmp/nano-java/json.jar
+          javac -encoding UTF-8 -cp '/tmp/nano-java/*' -d /tmp/nano-java overrides/NanoTokenizer.java overrides/NanoTranslator.java overrides/NanoPilot.java
+          java -cp '/tmp/nano-java:/tmp/nano-java/*' com.example.thundersubtitles.NanoPilot ThunderSubtitleAssistant/app/src/main/assets/offline/nano overrides/nano_cases.json
       - name: Build candidate APK
         run: gradle --no-daemon -p ThunderSubtitleAssistant :app:assembleDebug
+      - name: Verify APK contains complete models and no Internet permission
+        run: |
+          apk=ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk
+          "${ANDROID_HOME}/build-tools/35.0.0/aapt" dump permissions "$apk" | tee /tmp/apkpermissions.txt
+          ! grep -q 'android.permission.INTERNET' /tmp/apkpermissions.txt
+          python3 - "$apk" <<'PY2'
+          import sys,zipfile,hashlib,json
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert z.testzip() is None
+              m=json.loads(z.read("assets/offline/manifest.json"))
+              for f in m["files"]:
+                  h=hashlib.sha256()
+                  with z.open("assets/offline/"+f["name"]) as r:
+                      while chunk:=r.read(1048576):h.update(chunk)
+                  assert h.hexdigest()==f["sha256"],f["name"]
+              print("All six bundled assets SHA-256 verified from compiled APK")
+          PY2
       - name: Upload candidate APK
         uses: actions/upload-artifact@v4
         with:
-          name: ThunderSubtitleAssistant-1.3.0-ja-direct-test-debug-apk
+          name: TranslationAssistant-1.4.0-ja-offline-test-debug-apk
           path: ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
