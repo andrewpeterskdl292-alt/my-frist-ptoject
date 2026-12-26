@@ -13,7 +13,8 @@ final class NanoTokenizer {
     private final String[] reverse = new String[65536];
     private final String[] bytes = new String[256];
     private final int[] decodeByte = new int[512];
-    private static final Pattern PIECES = Pattern.compile("'s|'t|'re|'ve|'m|'ll|'d| ?\\p{L}+| ?\\p{N}+| ?[^\\s\\p{L}\\p{N}]+|\\s+(?!\\S)|\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final String WS = "\\p{Z}\\u0009-\\u000D\\u0085";
+    private static final Pattern PIECES = Pattern.compile("'s|'t|'re|'ve|'m|'ll|'d| ?\\p{L}+| ?\\p{N}+| ?[^"+WS+"\\p{L}\\p{N}]+|["+WS+"]+(?![^"+WS+"])|["+WS+"]+");
     NanoTokenizer(Path path) throws Exception {
         Arrays.fill(decodeByte,-1);
         int extra=256;

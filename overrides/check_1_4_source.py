@@ -21,3 +21,9 @@ assert len(manifest["files"])==6
 for f in manifest["files"]:
  b=root/f["name"];assert b.stat().st_size==f["size"];assert hashlib.sha256(b.read_bytes()).hexdigest()==f["sha256"]
 print("Offline source and six pinned assets verified; phone behavior remains untested.")
+
+# Android Pattern rejects UNICODE_CHARACTER_CLASS; ensure compatible explicit character classes.
+t=(d/"NanoTokenizer.java").read_text()
+assert "UNICODE_CHARACTER_CLASS" not in t
+assert "loadPhase" in s and "it.javaClass.simpleName" in s
+assert 'versionCode = 11' in a and '1.4.1-ja-offline-test' in a

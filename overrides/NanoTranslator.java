@@ -8,16 +8,18 @@ import java.util.*;
 final class NanoTranslator implements AutoCloseable {
     private final OrtEnvironment env=OrtEnvironment.getEnvironment();
     private OrtSession encoder,cross,decoder;
+    private OrtSession.SessionOptions options;
     private final NanoTokenizer tokenizer;
     private static final long[] CONV={12,1,3,1792}, SSM={12,1,24,128,64};
     NanoTranslator(Path dir) throws Exception {
         tokenizer=new NanoTokenizer(dir.resolve("tokenizer.json"));
-        try(OrtSession.SessionOptions opt=new OrtSession.SessionOptions()){
-            opt.setIntraOpNumThreads(4);opt.setInterOpNumThreads(1);
-            encoder=env.createSession(dir.resolve("encoder.onnx").toString(),opt);
-            cross=env.createSession(dir.resolve("cross_kv.onnx").toString(),opt);
-            decoder=env.createSession(dir.resolve("decoder_step.onnx").toString(),opt);
-        }catch(Exception e){close();throw e;}
+        try {
+            options=new OrtSession.SessionOptions();
+            options.setIntraOpNumThreads(4);options.setInterOpNumThreads(1);
+            encoder=env.createSession(dir.resolve("encoder.onnx").toString(),options);
+            cross=env.createSession(dir.resolve("cross_kv.onnx").toString(),options);
+            decoder=env.createSession(dir.resolve("decoder_step.onnx").toString(),options);
+        }catch(Exception | LinkageError e){close();throw e;}
     }
     NanoTokenizer tokenizer(){return tokenizer;}
     private static Map<String,OnnxTensor> inputs(Object... values) {
@@ -69,5 +71,7 @@ final class NanoTranslator implements AutoCloseable {
     }
     public synchronized void close(){
         for(OrtSession s:new OrtSession[]{decoder,cross,encoder})if(s!=null)try{s.close();}catch(Exception ignored){}
+        decoder=cross=encoder=null;
+        if(options!=null){try{options.close();}catch(Exception ignored){} options=null;}
     }
 }

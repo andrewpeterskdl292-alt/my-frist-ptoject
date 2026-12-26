@@ -1,4 +1,4 @@
-name: Build Android APK 1.4.0 complete offline test
+name: Build Android APK 1.4.1 complete offline test
 on:
   workflow_dispatch:
   push:
@@ -72,10 +72,48 @@ jobs:
                   assert h.hexdigest()==f["sha256"],f["name"]
               print("All six bundled assets SHA-256 verified from compiled APK")
           PY2
+      - name: Exercise Android runtime on x86_64 emulator before delivery
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/arm64-delivery
+          cp ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk /tmp/arm64-delivery/app-debug.apk
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd -n offline-api35 -k "system-images;android-35;google_apis;x86_64" --force
+          "${ANDROID_HOME}/emulator/emulator" -avd offline-api35 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 2 -partition-size 4096 > /tmp/emulator.log 2>&1 &
+          emu=$!
+          trap 'adb logcat -d -s OfflineSmoke:E AndroidRuntime:E || true; tail -50 /tmp/emulator.log; kill "$emu" || true' EXIT
+          python3 - <<'PY2'
+          from pathlib import Path
+          p=Path("ThunderSubtitleAssistant/app")
+          g=p/"build.gradle.kts";g.write_text(g.read_text().replace('setOf("arm64-v8a")','setOf("x86_64")'))
+          m=p/"src/main/AndroidManifest.xml"
+          s=m.read_text();assert s.count("</manifest>")==1
+          m.write_text(s.replace("</manifest>",'<instrumentation android:name="com.example.thundersubtitles.OfflineSmoke" android:targetPackage="com.example.thundersubtitles.jaofflinetest" android:functionalTest="true" /></manifest>'))
+          PY2
+          cp overrides/OfflineSmoke.kt ThunderSubtitleAssistant/app/src/main/java/com/example/thundersubtitles/
+          gradle --no-daemon -p ThunderSubtitleAssistant :app:assembleDebug
+          timeout 180 adb wait-for-device
+          for i in $(seq 1 100); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb install -t ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk
+          # Use no network during the actual initialization/inference test.
+          adb shell svc wifi disable
+          adb shell svc data disable
+          timeout 300 adb shell am instrument -w com.example.thundersubtitles.jaofflinetest/com.example.thundersubtitles.OfflineSmoke | tee /tmp/android-smoke.txt
+          grep -F 'ANDROID_OFFLINE_SMOKE_PASS' /tmp/android-smoke.txt
+          ! grep -F 'ANDROID_OFFLINE_SMOKE_FAIL' /tmp/android-smoke.txt
+          # Deliver EXACT original ARM APK, no test instrumentation.
+          cp /tmp/arm64-delivery/app-debug.apk ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload candidate APK
         uses: actions/upload-artifact@v4
         with:
-          name: TranslationAssistant-1.4.0-ja-offline-test-debug-apk
+          name: TranslationAssistant-1.4.1-ja-offline-test-debug-apk
           path: ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
