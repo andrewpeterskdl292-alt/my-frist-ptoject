@@ -1,4 +1,4 @@
-name: Build Android APK 1.2.4 Japanese startup fix
+name: Build Android APK 1.3.0 迅雷 direct audio test
 on:
   workflow_dispatch:
   push:
@@ -40,13 +40,15 @@ jobs:
           python3 overrides/apply_1_1_patch.py ThunderSubtitleAssistant
           cp overrides/SubtitleOverlay.kt ThunderSubtitleAssistant/app/src/main/java/com/example/thundersubtitles/SubtitleOverlay.kt
           python3 overrides/apply_1_2_patch.py ThunderSubtitleAssistant
+          python3 overrides/apply_1_3_patch.py ThunderSubtitleAssistant
+          python3 overrides/check_1_3_source.py ThunderSubtitleAssistant
           cmp overrides/SubtitleOverlay.kt ThunderSubtitleAssistant/app/src/main/java/com/example/thundersubtitles/SubtitleOverlay.kt
       - name: Build candidate APK
         run: gradle --no-daemon -p ThunderSubtitleAssistant :app:assembleDebug
       - name: Upload candidate APK
         uses: actions/upload-artifact@v4
         with:
-          name: ThunderSubtitleAssistant-1.2.4-ja-startup-fix-debug-apk
+          name: ThunderSubtitleAssistant-1.3.0-ja-direct-test-debug-apk
           path: ThunderSubtitleAssistant/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
