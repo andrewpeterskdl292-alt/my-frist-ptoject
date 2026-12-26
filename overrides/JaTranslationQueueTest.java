@@ -5,7 +5,7 @@ public final class JaTranslationQueueTest {
     public static void main(String[] args) {
         JaTranslationQueue q=new JaTranslationQueue();
         check(JaTranslationQueue.normalize("私 は 学生 です").equals("私は学生です"), "Japanese token spacing");
-        check(JaTranslationQueue.normalize("Open AI は 日本 語").equals("Open AI は 日本語"), "Preserve Latin spaces");
+        check(JaTranslationQueue.normalize("Open AI は 日本 語").equals("Open AI は日本語"), "Preserve Latin spaces");
         q.begin(); q.offer("はい",false,0); check(q.dueAt(100)==-1,"Short partial");
         q.offer("今日は良い",false,100); check(q.dueAt(100)==450,"Stable delay");
         q.offer("今日は良い天気",false,400); q.offer("今日は良い天気です",false,700); q.offer("今日は良い天気ですね",false,900);
