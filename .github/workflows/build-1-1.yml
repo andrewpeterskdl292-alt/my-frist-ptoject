@@ -86,7 +86,14 @@ jobs:
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd -n offline-api35 -k "system-images;android-35;google_apis;x86_64" --force
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          export ANDROID_USER_HOME="$HOME/.android"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | avdmanager create avd --name offline-api35 --package "system-images;android-35;google_apis;x86_64" --path "$ANDROID_AVD_HOME/offline-api35.avd" --force
+          avdmanager list avd
+          "${ANDROID_HOME}/emulator/emulator" -list-avds
+          test -f "$ANDROID_AVD_HOME/offline-api35.ini"
+          test -f "$ANDROID_AVD_HOME/offline-api35.avd/config.ini"
           adb start-server
           "${ANDROID_HOME}/emulator/emulator" -accel-check
           "${ANDROID_HOME}/emulator/emulator" -avd offline-api35 -port 5554 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none -gpu swiftshader_indirect -feature -Vulkan -memory 3072 -cores 2 -partition-size 4096 -verbose > /tmp/emulator.log 2>&1 &
